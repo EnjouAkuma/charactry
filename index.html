@@ -698,7 +698,7 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);disp
    CROP MODAL
 ===================================================== */
 #crop-canvas-wrap{position:relative;width:100%;overflow:hidden;background:#000;border-radius:10px;user-select:none;margin-bottom:14px;display:flex;align-items:center;justify-content:center;min-height:300px}
-#crop-canvas{display:block;max-width:100%;cursor:move}
+#crop-canvas{display:block;max-width:100%;cursor:move;touch-action:none;-webkit-user-select:none;user-select:none}
 #crop-overlay-canvas{position:absolute;inset:0;pointer-events:none}
 
 /* =====================================================
@@ -1069,7 +1069,7 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);disp
 <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script>try{const s=document.createElement('script');s.src='interaction-data.js';document.head.appendChild(s);}catch(e){}</script>
+<script>try{const s=document.createElement('script');s.src='interactive-data.js';document.head.appendChild(s);}catch(e){}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css">
 <link rel="stylesheet" href="web/web.css">
 </head>
@@ -1657,7 +1657,7 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);disp
       <canvas id="crop-canvas"></canvas>
       <canvas id="crop-overlay-canvas" style="position:absolute;inset:0;pointer-events:none"></canvas>
     </div>
-    <div style="color:var(--text2);font-size:12px;text-align:center;margin-bottom:12px">Drag to move · Scroll to zoom</div>
+    <div style="color:var(--text2);font-size:12px;text-align:center;margin-bottom:12px">Drag to move · Scroll or pinch to zoom</div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-crop')" data-i18n="common.cancel">Cancel</button>
       <button class="btn btn-primary" onclick="confirmCrop()">✂ Apply Crop</button>
@@ -1671,10 +1671,10 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);disp
     <button class="modal-close" onclick="closeModal('modal-banner-crop')">✕</button>
     <div class="modal-title">✂ Crop Banner Image</div>
     <div id="banner-crop-canvas-wrap" style="position:relative;width:100%;overflow:hidden;border-radius:8px;background:var(--bg3);margin-bottom:10px">
-      <canvas id="banner-crop-canvas" style="display:block;width:100%"></canvas>
+      <canvas id="banner-crop-canvas" style="display:block;width:100%;touch-action:none"></canvas>
       <canvas id="banner-crop-overlay" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
     </div>
-    <div style="color:var(--text2);font-size:12px;text-align:center;margin-bottom:12px">Drag to pan · Scroll to zoom · Banner is wide (6:1 ratio)</div>
+    <div style="color:var(--text2);font-size:12px;text-align:center;margin-bottom:12px">Drag to pan · Scroll or pinch to zoom · Banner is wide (6:1 ratio)</div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-banner-crop')" data-i18n="common.cancel">Cancel</button>
       <button class="btn btn-primary" onclick="confirmBannerCrop()">✂ Apply Crop</button>
@@ -1848,7 +1848,7 @@ const I18N_BUILTIN = {
     aiStudio:'AI Studio',settings:'Settings',gallery:'Gallery',
   },
   app:{ name:'Charactry', tagline:'Personal OC Archive & Management',
-        donate:'☕ Donate', footer:'© 2026 Yuuma Akira. All Rights Reserved.' },
+        donate:'☕ Donate', footer:'© {year} Yuuma Akira. All Rights Reserved.' },
   sidebar:{ menu:'Menu', tools:'Tools', universes:'Universes', worldbuilding:'Worldbuilding',
             extras:'Extras', aiStudio:'AI Studio', system:'System' },
   common:{ save:'Save', cancel:'Cancel', close:'✕', delete:'✕ Delete', add:'+ Add',
@@ -1910,7 +1910,22 @@ const I18N_BUILTIN = {
     noRelationships:'No relationships yet.', noAuVersions:'No AU variants yet.' },
 };
 
+/* Footer year is never hardcoded — it follows the computer clock, so the build
+   never needs a manual bump when the year changes. The `footer` string in every
+   languages/*.json still contains a year, so the first 4-digit year in it is
+   swapped for the real one (and a {year} placeholder works too). */
+function syncFooterYear() {
+  const el = document.getElementById('footer');
+  if (!el) return;
+  const year = new Date().getFullYear();
+  let s = '';
+  try { s = t('app.footer'); } catch { s = ''; }
+  if (!s || s === 'app.footer' || !/[\{4]/.test(s)) s = '© {year} Yuuma Akira. All Rights Reserved.';
+  el.textContent = s.replace(/\{year\}|\b20\d\d\b/, year);
+}
+
 function applyI18nDOM() {
+  syncFooterYear();
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key  = el.getAttribute('data-i18n');
     const attr = el.getAttribute('data-i18n-attr');
@@ -4644,6 +4659,9 @@ function handleBannerUpload(input, dataId, previewId, directSave=false, charId=n
       }
     };
     reader.readAsDataURL(file);
+    // Clear the picker (the File object above stays valid) so re-picking the
+    // same GIF still fires onchange instead of doing nothing.
+    if ('value' in input) input.value='';
     return;
   }
   // Non-GIF: open crop modal so user can pan/zoom the banner
@@ -4661,6 +4679,9 @@ function openCropModal(input, mode='create', charId=null) {
   if (!input||!input.files||!input.files[0]) return;
   cropState.mode=mode; cropState.charId=charId;
   const file = input.files[0];
+  // Clear the picker so choosing the same image (or GIF) again still fires
+  // onchange. The File object is captured above and stays readable.
+  if ('value' in input) input.value='';
   // GIF avatars skip the crop tool entirely — canvas kills animation
   if (file.type==='image/gif') {
     const r=new FileReader();
@@ -4689,12 +4710,48 @@ function openCropModal(input, mode='create', charId=null) {
     const img=new Image();
     img.onload=()=>{
       cropState.img=img; cropState.x=0; cropState.y=0; cropState.scale=1;
+      cropState.minScale=0; cropState._wrapW=0;
       openModal('modal-crop');
-      requestAnimationFrame(initCropCanvas);
+      // Reading clientWidth right after the modal opens forces layout, so the
+      // canvas gets its real size immediately. rAF is paused in background tabs
+      // (and can lag on mobile), which used to leave the crop tool blank.
+      initCropCanvas();
+      if (!cropState._wrapW) requestAnimationFrame(initCropCanvas);
     };
     img.src=e.target.result;
   };
   reader.readAsDataURL(file);
+}
+
+// Smallest zoom at which the image still fills the whole crop circle.
+function cropCoverScale(S) {
+  const img=cropState.img;
+  if (!img||!img.width||!img.height) return 1;
+  return Math.max(S/img.width,S/img.height);
+}
+
+// Zoom around a fixed canvas point (default: the crop centre).
+// Pinning the point keeps the photo where the finger/wheel is looking, so pinch
+// zoom behaves like a phone photo app instead of jumping to the middle.
+function setCropScale(next,ax,ay) {
+  const canvas=document.getElementById('crop-canvas');
+  if (!canvas||!cropState.img||!cropState.scale) return;
+  const S=canvas.width;
+  if (ax===undefined||ax===null) ax=S/2;
+  if (ay===undefined||ay===null) ay=S/2;
+  const min=cropState.minScale||cropCoverScale(S)||0.1;
+  next=Math.max(min,Math.min(min*8,next));
+  const img=cropState.img;
+  const iw=img.width*cropState.scale, ih=img.height*cropState.scale;
+  const cx=S/2+cropState.x, cy=S/2+cropState.y;
+  // image pixel currently sitting under the anchor
+  const px=(ax-(cx-iw/2))/cropState.scale;
+  const py=(ay-(cy-ih/2))/cropState.scale;
+  cropState.scale=next;
+  const niw=img.width*next, nih=img.height*next;
+  cropState.x=ax-px*next+niw/2-S/2;
+  cropState.y=ay-py*next+nih/2-S/2;
+  drawCropFrame();
 }
 
 function initCropCanvas() {
@@ -4702,17 +4759,84 @@ function initCropCanvas() {
   const canvas=document.getElementById('crop-canvas');
   const overlay=document.getElementById('crop-overlay-canvas');
   if (!canvas||!overlay||!cropState.img) return;
-  const S=Math.min(wrap.clientWidth||400,400);
+  // clientWidth can be 0 or stale on mobile before layout settles, and phones are
+  // narrower than 400px — clamp to what actually fits so buffer size == CSS size.
+  cropState._wrapW=wrap.clientWidth||0;
+  const avail=cropState._wrapW||Math.min(window.innerWidth-80,400);
+  const S=Math.max(180,Math.min(avail,400));
   canvas.width=S; canvas.height=S;
   overlay.width=S; overlay.height=S;
   overlay.style.width=S+'px'; overlay.style.height=S+'px';
+  // Start zoomed so the photo covers the circle; never let it shrink below that.
+  cropState.minScale=cropCoverScale(S);
+  cropState.scale=cropState.minScale;
+  cropState.x=0; cropState.y=0;
   drawCropFrame();
 
-  let drag=false,lx=0,ly=0;
-  canvas.onmousedown=e=>{drag=true;lx=e.clientX;ly=e.clientY};
-  window.addEventListener('mousemove',e=>{if(!drag)return;cropState.x+=(e.clientX-lx);cropState.y+=(e.clientY-ly);lx=e.clientX;ly=e.clientY;drawCropFrame()});
-  window.addEventListener('mouseup',()=>{drag=false});
-  canvas.onwheel=e=>{e.preventDefault();cropState.scale=Math.max(.1,Math.min(8,cropState.scale-e.deltaY*.001));drawCropFrame()};
+  // Pointer events cover mouse, pen and touch in one path. Bound once so the
+  // handlers don't stack up every time the modal opens.
+  if (canvas._cropEvents) return;
+  canvas._cropEvents=true;
+
+  const fingers=new Map();
+  let pinchDist=0;
+  // Map a pointer to canvas-buffer pixels so CSS downscaling on small screens
+  // can't skew drag speed or the cropped area.
+  const toCanvas=e=>{
+    const r=canvas.getBoundingClientRect();
+    const k=r.width?canvas.width/r.width:1;
+    return {x:(e.clientX-r.left)*k, y:(e.clientY-r.top)*k};
+  };
+  const release=e=>{
+    fingers.delete(e.pointerId);
+    if (fingers.size<2) pinchDist=0;
+    if (!fingers.size) canvas.style.cursor='move';
+  };
+
+  canvas.addEventListener('pointerdown',e=>{
+    if (e.button&&e.button!==0) return;
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    fingers.set(e.pointerId,toCanvas(e));
+    if (fingers.size===1) canvas.style.cursor='grabbing';
+    if (fingers.size===2) {
+      const [a,b]=[...fingers.values()];
+      pinchDist=Math.hypot(a.x-b.x,a.y-b.y);
+    }
+  });
+
+  canvas.addEventListener('pointermove',e=>{
+    const prev=fingers.get(e.pointerId);
+    if (!prev) return;
+    e.preventDefault();
+    const now=toCanvas(e);
+    fingers.set(e.pointerId,now);
+
+    if (fingers.size===1) {
+      cropState.x+=now.x-prev.x;
+      cropState.y+=now.y-prev.y;
+      drawCropFrame();
+      return;
+    }
+    if (fingers.size===2) {
+      const [a,b]=[...fingers.values()];
+      const dist=Math.hypot(a.x-b.x,a.y-b.y);
+      if (pinchDist>0&&dist>0) {
+        // Pinch around the point between the two fingers.
+        setCropScale(cropState.scale*(dist/pinchDist),(a.x+b.x)/2,(a.y+b.y)/2);
+      }
+      pinchDist=dist;
+    }
+  });
+
+  canvas.addEventListener('pointerup',release);
+  canvas.addEventListener('pointercancel',release);
+  canvas.addEventListener('lostpointercapture',release);
+
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();
+    setCropScale(cropState.scale*Math.pow(1.0015,-e.deltaY));
+  },{passive:false});
 }
 
 function drawCropFrame() {
@@ -4741,8 +4865,10 @@ function confirmCrop() {
   const oc=out.getContext('2d');
   oc.beginPath(); oc.arc(100,100,100,0,Math.PI*2); oc.clip();
   oc.drawImage(canvas,S/2-R,S/2-R,R*2,R*2,0,0,200,200);
-  // JPEG at 0.82 — saves ~60% vs PNG with no visible difference at 200×200
-  const result=out.toDataURL('image/jpeg', 0.82);
+  // PNG, not JPEG — JPEG has no alpha, so the circle's corners came out black.
+  // Transparent PNG also means the file really is what its name says
+  // (cf:<id>:avatar.png and image exports both assume .png bytes).
+  const result=out.toDataURL('image/png');
 
   if (cropState.mode==='edit'&&cropState.charId) {
     const c=characters.find(c=>c.id===cropState.charId);
@@ -6070,11 +6196,12 @@ function drawBannerCrop() {
     // Touch support
     let lastTouch = null;
     canvasEl.addEventListener('touchstart', e => {
+      // A pinch can start without ever seeing one finger first.
+      if (!lastTouch) lastTouch = {dist:null};
       if (e.touches.length===1) {
         bannerCropState.dragging = true;
         bannerCropState.startX = e.touches[0].clientX - bannerCropState.x;
         bannerCropState.startY = e.touches[0].clientY - bannerCropState.y;
-        lastTouch = {dist:null};
       }
     });
     canvasEl.addEventListener('touchmove', e => {
@@ -6085,7 +6212,7 @@ function drawBannerCrop() {
         drawBannerCrop();
       } else if (e.touches.length===2) {
         const d = Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
-        if (lastTouch.dist !== null) { bannerCropState.scale *= d/lastTouch.dist; drawBannerCrop(); }
+        if (lastTouch && lastTouch.dist !== null) { bannerCropState.scale *= d/lastTouch.dist; drawBannerCrop(); }
         lastTouch.dist = d;
       }
     }, {passive:false});
@@ -6096,7 +6223,9 @@ function drawBannerCrop() {
 function confirmBannerCrop() {
   const canvasEl = document.getElementById('banner-crop-canvas');
   if (!canvasEl || !bannerCropState.img) return;
-  const result = canvasEl.toDataURL('image/jpeg', 0.9);
+  // PNG, not JPEG — keeps transparency for PNG banners. GIFs never reach the
+  // crop at all (handleBannerUpload stores them untouched so they stay animated).
+  const result = canvasEl.toDataURL('image/png');
   const { charId, targetDataId, targetPreviewId, directSave } = bannerCropState;
 
   if (directSave && charId) {
@@ -6689,9 +6818,12 @@ function importCharacterFile() {
       try {
         const c = JSON.parse(ev.target.result);
         if (!c.name) throw new Error('Invalid file');
-        // Give fresh ID to avoid collision
-        c.id = 'c_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
-        c.name = c.name + ' (imported)';
+        // Keep the character's own id when it is free, so relationships that
+        // point at it still resolve after the import.
+        if (!c.id || characters.some(x => x.id === c.id)) {
+          c.id = 'c_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+        }
+        // No "(imported)" suffix — the name stays exactly as it was in the file.
         characters.push(c);
         saveData(); renderPage(currentPage);
         toast((t('toasts.characterImported')||'Character imported: ')+c.name);
@@ -11275,5 +11407,6 @@ function loadWorldCalendars() { return Promise.resolve(); }
     </div>
   </div>
 </div>
+    <!-- footer year comes from syncFooterYear() in index.html -->
 </body>
 </html>

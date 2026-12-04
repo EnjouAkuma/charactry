@@ -314,6 +314,7 @@
     "speciesCatNotFound": "Categoria de espécie não encontrada!",
     "titleEmpty": "O título não pode estar vazio!",
     "recovered": "Recuperado ",
+    "welcomeBack": "Bem-vindo de volta ao",
     "universeDeleted": "Universo excluído",
     "languageSet": "Idioma alterado para ",
     "languageRestart": "— reinicie para aplicar completamente",
@@ -326,18 +327,18 @@
     "wbUpdated": "atualizado",
     "wbCreated": "criado",
     "wbDeleted": "excluído",
-    "lorebookImported": "Lorebook importado!",
-    "lorebookExported": "Lorebook exportado!",
-    "invalidLorebookFile": "Arquivo de lorebook inválido!",
     "lorebookNameRequired": "O nome do lorebook é obrigatório!",
-    "lorebookCreated": "Lorebook criado!",
     "lorebookUpdated": "Lorebook atualizado!",
+    "lorebookCreated": "Lorebook criado!",
     "lorebookDeleted": "Lorebook excluído",
     "lorebookEntryTitleRequired": "O título da entrada é obrigatório!",
     "lorebookEntryContentRequired": "O conteúdo da entrada é obrigatório!",
     "lorebookEntryUpdated": "Entrada atualizada!",
     "lorebookEntryDeleted": "Entrada excluída",
-    "lorebookCharsAssigned": "Personagens atribuídos!"
+    "lorebookCharsAssigned": "Personagens atribuídos!",
+    "lorebookExported": "Lorebook exportado!",
+    "lorebookImported": "Lorebook importado!",
+    "invalidLorebookFile": "Arquivo de lorebook inválido!"
   },
   "menu": {
     "file": "Arquivo",
@@ -1388,7 +1389,6 @@
   },
   "lorebooks": {
     "newBtn": "+ Novo Lorebook",
-    "importBtn": "⬆ Importar Lorebook",
     "emptyTitle": "Nenhum lorebook ainda",
     "emptyHint": "Crie um lorebook e adicione entradas de worldbuilding.",
     "description1": "Lorebooks fornecem conhecimento de mundo para as sessões do",
@@ -1425,6 +1425,7 @@
     "editLorebook": "✎ Editar Lorebook",
     "newEntryBtn": "+ Nova Entrada",
     "noEntriesYet": "Nenhuma entrada ainda. Clique em <b>+ Nova Entrada</b> para adicionar sua primeira entrada de lore.",
+    "importBtn": "⬆ Importar Lorebook",
     "deleteConfirm": "Excluir o lorebook \"{name}\"?\nTodas as entradas serão perdidas."
   },
   "aiStudio": {
@@ -1472,6 +1473,48 @@
     "ocfSpecies": "Gerador de Espécie",
     "ocfTraits": "Gerador de Traços",
     "ocfFull": "OC Aleatório Completo"
+  },
+  "aiProvider": {
+    "title": "Provedor de IA",
+    "orIntro": "Conecte o Charactry ao OpenRouter para usar modelos de IA gratuitos e pagos. Sua chave fica neste computador e só é enviada para openrouter.ai.",
+    "or": "OpenRouter (recomendado)",
+    "custom": "Endpoint personalizado (compatível com OpenAI)",
+    "ollama": "Ollama (local)",
+    "connect": "Conectar ao OpenRouter",
+    "getKey": "Obter uma chave",
+    "disconnect": "Desconectar",
+    "connected": "Conectado ✓",
+    "checking": "Verificando…",
+    "notConnected": "Ainda não conectado",
+    "keyRejected": "Chave rejeitada",
+    "errorStatus": "Erro do OpenRouter {status}",
+    "pasteKeyFirst": "Cole primeiro sua chave OpenRouter.",
+    "keySaved": "Chave OpenRouter salva ✓",
+    "keyRemoved": "Chave OpenRouter removida",
+    "confirmRemove": "Remover a chave OpenRouter deste computador?",
+    "orNote": "Os modelos gratuitos têm limites no OpenRouter. Se um pedido for recusado, aguarde um instante ou escolha outro modelo.",
+    "models": "Modelos",
+    "using": "Em uso:",
+    "noneChosen": "não escolhido",
+    "freeOnly": "Apenas modelos gratuitos",
+    "searchModels": "Buscar modelos…",
+    "loadingModels": "Carregando modelos…",
+    "noModels": "Nenhum modelo encontrado.",
+    "noMatch": "Nenhum resultado.",
+    "typeId": "Ou digite um id de modelo",
+    "modelSet": "Modelo definido como {model}",
+    "customBase": "URL base",
+    "customKey": "Chave de API (opcional)",
+    "baseMissing": "Digite primeiro uma URL base.",
+    "saved": "Salvo ✓",
+    "save": "Salvar",
+    "ollamaAddr": "Endereço do Ollama",
+    "notConfigured": "A IA não está conectada — abra o AI Studio → Configuração e conecte o OpenRouter (há modelos gratuitos) ou seu próprio endpoint.",
+    "cantReach": "Não foi possível contatar o serviço de IA",
+    "noModel": "Escolha primeiro um modelo em AI Studio → Configuração.",
+    "err401": "A chave de API foi rejeitada (401).",
+    "err402": "Este modelo precisa de créditos (402) — escolha um modelo «:free».",
+    "err429": "Limite de requisições (429) — aguarde um instante ou escolha outro modelo."
   },
   "generator": {
     "fullRandom": "OC Aleatório Completo",
@@ -1828,6 +1871,45 @@
     "newTabDefault": "Nova Aba",
     "newSectionDefault": "Nova Seção"
   },
+  "richText": {
+    "tableBtn": "▦ Tabela",
+    "tableTip": "Inserir ou editar uma tabela",
+    "tableTitle": "Criador de tabelas",
+    "tableEditTitle": "Editar tabela",
+    "rows": "Linhas",
+    "cols": "Colunas",
+    "addRow": "+ Linha",
+    "addCol": "+ Coluna",
+    "insertTable": "Inserir tabela",
+    "updateTable": "Atualizar tabela",
+    "removeTable": "Remover tabela",
+    "pasteHint": "A primeira linha é o cabeçalho (deixe em branco para não ter cabeçalho). Dica: cole células copiadas do Excel ou do Google Sheets direto na grade.",
+    "alignTip": "Alinhamento: esquerda / centro / direita",
+    "delRowTip": "Remover linha",
+    "delColTip": "Remover coluna",
+    "shrinkConfirm": "Diminuir a tabela vai excluir as células que contêm texto. Continuar?",
+    "bold": "Negrito (Ctrl+B)",
+    "italic": "Itálico (Ctrl+I)",
+    "boldItalic": "Negrito itálico",
+    "strike": "Tachado",
+    "bulletList": "Lista com marcadores",
+    "numberedList": "Lista numerada",
+    "bulletBtn": "• Lista",
+    "numberBtn": "1. Lista",
+    "hint": "**negrito** · *itálico* · ***os dois*** · ・ ou - para marcadores"
+  },
+  "folderTree": {
+    "expandAll": "Expandir tudo",
+    "collapseAll": "Recolher tudo",
+    "expand": "Expandir subpastas",
+    "collapse": "Recolher subpastas"
+  },
+  "folderIcon": {
+    "upload": "⇪ Enviar PNG / SVG",
+    "remove": "Remover imagem",
+    "svgTooLarge": "O SVG é grande demais (máx. 300 KB)",
+    "readError": "Não foi possível ler essa imagem"
+  },
   "changelog": {
     "title": "Novidades em {version}",
     "versions": {
@@ -1870,44 +1952,5 @@
         ]
       }
     }
-  },
-  "folderIcon": {
-    "upload": "⇪ Enviar PNG / SVG",
-    "remove": "Remover imagem",
-    "svgTooLarge": "O SVG é grande demais (máx. 300 KB)",
-    "readError": "Não foi possível ler essa imagem"
-  },
-  "richText": {
-    "bold": "Negrito (Ctrl+B)",
-    "italic": "Itálico (Ctrl+I)",
-    "boldItalic": "Negrito e itálico",
-    "strike": "Tachado",
-    "bulletList": "Lista com marcadores",
-    "numberedList": "Lista numerada",
-    "bulletBtn": "• Lista",
-    "numberBtn": "1. Lista",
-    "hint": "**negrito** · *itálico* · ***ambos*** · ・ ou - para marcadores",
-    "tableBtn": "▦ Tabela",
-    "tableTip": "Inserir ou editar uma tabela",
-    "tableTitle": "Criador de tabelas",
-    "tableEditTitle": "Editar tabela",
-    "rows": "Linhas",
-    "cols": "Colunas",
-    "addRow": "+ Linha",
-    "addCol": "+ Coluna",
-    "insertTable": "Inserir tabela",
-    "updateTable": "Atualizar tabela",
-    "removeTable": "Remover tabela",
-    "pasteHint": "A primeira linha é o cabeçalho (deixe vazia para não ter cabeçalho). Dica: cole células copiadas do Excel ou do Google Planilhas direto na grade.",
-    "alignTip": "Alinhar: esquerda / centro / direita",
-    "delRowTip": "Remover linha",
-    "delColTip": "Remover coluna",
-    "shrinkConfirm": "Diminuir a tabela vai apagar as células que têm texto. Continuar?"
-  },
-  "folderTree": {
-    "expandAll": "Expandir tudo",
-    "collapseAll": "Recolher tudo",
-    "expand": "Expandir subpastas",
-    "collapse": "Recolher subpastas"
   }
 }
